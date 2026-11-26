@@ -145,7 +145,7 @@ mlops/
 
 ## Prerequisiti
 - **Docker** + **Docker Compose**
-- **Node 20+** (solo per gli script su host: `build-centroids` e `smoke`)
+- **Node 24+** (solo per gli script su host: `build-centroids` e `smoke`)
 
 ## Quick start (v1)
 

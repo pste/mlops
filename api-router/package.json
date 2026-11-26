@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Router intelligente davanti a LiteLLM: GATE (token) + SEMANTIC (centroidi)",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
