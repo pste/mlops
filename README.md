@@ -51,11 +51,13 @@ client ───▶ │  │  GATE   │         │ SEMANTIC │  │ ──que
 
 ---
 
-## Come decide il Router: GATE + SEMANTIC
+## Come decide il Router: GATE + JUDGE (SEMANTIC in shadow)
 
 La decisione di tier **non** dipende solo dalla semantica della richiesta. Si
-combinano due segnali indipendenti — **GATE** e **SEMANTIC** — e il tier finale
-è il `max` dei due.
+combinano due segnali indipendenti — **GATE** (taglia) e **JUDGE** (complessità) —
+e il tier finale è il `max` dei due. I centroidi (**SEMANTIC**) restano in shadow:
+calcolano sempre la loro scelta per il confronto offline, e decidono solo se il
+JUDGE è giù.
 
 ### GATE — taglia del payload *(deterministico, gratis, calcolato per primo)*
 Token-count di query + allegati, confrontato con context-window e modalità di
@@ -63,18 +65,49 @@ ogni tier. È un **vincolo duro**: `"fixa questo" + 2000 righe` esce dal tier-0
 perché non ci sta, a prescindere da quanto sia "semanticamente leggero".
 L'allegato **non si embedda**, si misura.
 
-### SEMANTIC — complessità del task *(semantic router, solo sui tier fattibili)*
-Embedding dell'**istruzione** + cosine similarity contro i **centroidi** delle
-rotte. Approccio embedding-based, non un classificatore generativo: più veloce,
-deterministico, si aggiusta aggiungendo frasi-esempio invece di toccare un prompt.
+### JUDGE — complessità del task *(decisore a logit, "Jev" fatto in casa)*
+La tecnica è quella di [SemIf-OpenJev](https://github.com/TheoLeeCJ/SemIf-OpenJev),
+portata su llama.cpp (servizio `llama-judge`). Un LLM congelato legge
+*(state, question, options)*: lo state è l'ultima richiesta utente, le options sono
+le `description` dei **soli tier fattibili** (`config/tiers.json`). Fa **un solo
+forward pass** (`n_predict: 1`) e si leggono i logprob del primo token ristretti
+alle lettere `A/B/C`. Nessuna generazione, nessun JSON da parsare.
+- **Opzioni definite a runtime**: cambiare un tier vuol dire riscriverne la
+  descrizione, senza training né centroidi da ricostruire.
+- **Prefix cache**: istruzioni + opzioni sono un prefisso fisso, che llama.cpp
+  riusa (`cache_prompt`). È l'equivalente della modalità `shared` di SemIf.
+- **Probabilità calibrate**: la softmax sulle lettere *non* è una confidenza
+  affidabile finché non la si calibra. `eval/calibrate.py` fitta una temperatura
+  `T` per modello (temperature scaling, minimizzando la NLL) e misura l'ECE prima
+  e dopo.
+- **Costo asimmetrico**: se `max p < minConf` si sale di un tier. Sotto-instradare
+  costa più che sovra-instradare, e `minConf` si sceglie su quella curva di costo.
+
+### SEMANTIC — centroidi *(shadow + fallback)*
+Embedding + cosine contro i centroidi di `config/routes.seed.json`. Gira in
+parallelo al JUDGE: la sua scelta finisce nella trace (`data/decisions.jsonl`)
+per l'A/B offline, e decide solo se il JUDGE fallisce o va in timeout.
 
 ### La decisione
 ```
 1. GATE      → tier fattibili      (chi CI sta per taglia/modalità)
-2. SEMANTIC  → tier preferito      (per complessità)
-3. tier = il più economico fattibile ≥ preferito   ( = max(GATE, SEMANTIC) )
+2. JUDGE     → p(tier) sui fattibili; se max p < minConf sali di un tier
+               (JUDGE ko → SEMANTIC; entrambi ko → tier fattibile minimo)
+3. tier = il più economico fattibile ≥ preferito   ( = max(GATE, JUDGE) )
 4. forward → LiteLLM con model = tier              (stream passthrough)
 ```
+Ogni risposta porta gli header `x-router-tier`, `x-router-stage` (`judge` /
+`semantic` / `default`) e `x-router-confidence`. `POST /v1/route` è un dry-run:
+restituisce decisione e trace senza inoltrare.
+
+### Eval e calibrazione (`eval/`)
+```bash
+uv run eval/run.py                                   # JUDGE vs centroidi sul dataset etichettato
+uv run eval/calibrate.py eval/results/<GGUF>.jsonl   # T e minConf; --write li salva in judge.json
+```
+Per un bake-off tra modelli (es. Qwen3.5-4B vs Inkling 2 Mini) cambia `JUDGE_GGUF`
+in `.env`, riavvia `llama-judge` e `api-router`, poi rilancia i due script: ogni
+modello ha la sua calibrazione in `config/judge.json`.
 
 ---
 
@@ -152,7 +185,7 @@ mlops/
 ### 0. Configura e scarica i modelli
 ```bash
 cp .env.example .env          # poi sistema i nomi GGUF se necessario
-models/download-models.sh     # scarica i GGUF in ./models/data (~1.2 GB)
+models/download-models.sh     # scarica i GGUF in ./models/data (~4 GB, di cui ~2.7 il judge)
 ```
 
 ### 1. Tira su solo l'embedding
@@ -175,7 +208,7 @@ il tier scelto per alcune query (`"che ore sono"` → **tier-0**).
 
 ### 3. Su lo stack completo e prova (dalla root)
 ```bash
-docker compose up -d          # default: api-router + litellm + llama-embed + llama-tier0
+docker compose up -d          # default: api-router + litellm + llama-embed + llama-judge + llama-tier0
                               # (vllm-tier1 NON parte: è dietro il profilo gpu)
 curl http://localhost:8000/v1/chat/completions \
   -H 'content-type: application/json' \

@@ -4,22 +4,32 @@
       "name": "tier-0",
       "model": "tier-0",
       "contextWindow": 8192,
-      "modalities": ["text"],
-      "order": 0
+      "modalities": [
+        "text"
+      ],
+      "order": 0,
+      "description": "Modello piccolo locale (1.5B). Basta per richieste brevi e banali: saluti, domande fattuali semplici, traduzioni di poche parole, conversioni, calcoli elementari, riformulazioni corte."
     },
     {
       "name": "tier-1",
       "model": "tier-1",
       "contextWindow": 32768,
-      "modalities": ["text"],
-      "order": 1
+      "modalities": [
+        "text"
+      ],
+      "order": 1,
+      "description": "Modello medio su GPU (7B). Serve per lavoro tecnico standard: scrivere o correggere codice, spiegare errori, SQL, riassunti ed estrazione di dati da testi, spiegazioni tecniche di media difficoltà."
     },
     {
       "name": "tier-2",
       "model": "tier-2",
       "contextWindow": 128000,
-      "modalities": ["text", "image"],
-      "order": 2
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "order": 2,
+      "description": "Modello cloud grande. Serve solo per compiti difficili: ragionamento a più passi, progettazione di architetture, dimostrazioni, analisi di trade-off complessi, pianificazione strategica, immagini."
     }
   ]
 }

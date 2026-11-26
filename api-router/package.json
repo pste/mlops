@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Router intelligente davanti a LiteLLM: GATE (token) + SEMANTIC (centroidi)",
+  "description": "Router intelligente davanti a LiteLLM: GATE (token) + JUDGE (decisore a logit) + SEMANTIC (centroidi, shadow)",
   "engines": {
     "node": ">=24"
   },

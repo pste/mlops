@@ -2,7 +2,7 @@
 # I modelli GGUF vanno messi in ./models/data e referenziati in .env.
 
 services:
-  # Router intelligente: GATE (token) + SEMANTIC (centroidi) → forward a LiteLLM
+  # Router intelligente: GATE (token) + JUDGE (decisore a logit, SEMANTIC in shadow) → forward a LiteLLM
   api-router:
     build: ./api-router
     ports:
@@ -12,12 +12,16 @@ services:
       LITELLM_KEY: ${LITELLM_MASTER_KEY}
       EMBED_URL: http://llama-embed:8080
       EMBED_MODEL: embed
+      JUDGE_URL: http://llama-judge:8080
+      # chiave della calibrazione in config/judge.json (una temperatura per modello)
+      JUDGE_MODEL: ${JUDGE_GGUF}
     volumes:
-      # centroids.json generato da build-centroids viene letto da qui
+      # centroids.json (build-centroids) e decisions.jsonl (decision log) stanno qui
       - ./api-router/data:/app/data
     depends_on:
       - litellm
       - llama-embed
+      - llama-judge
 
   # Gateway: load-balancing intra-tier, fallback cross-tier, accounting
   litellm:
@@ -47,6 +51,20 @@ services:
     command: >
       -m /models/${EMBED_GGUF}
       --embedding --pooling mean
+      --host 0.0.0.0 --port 8080
+
+  # Decisore della fase JUDGE ("Jev" fatto in casa): llama-server generativo, ma usato
+  # solo per UN forward pass + logprob del primo token. --parallel 2 → 2 slot da 4096 tok,
+  # ognuno con la sua KV cache (il prefisso istruzioni+opzioni viene riusato).
+  llama-judge:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./models/data:/models
+    command: >
+      -m /models/${JUDGE_GGUF}
+      -c 8192 --parallel 2 --jinja
       --host 0.0.0.0 --port 8080
 
   # Tier-0: llama-server generativo con modello leggero

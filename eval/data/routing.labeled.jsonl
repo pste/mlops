@@ -1,0 +1,60 @@
+{"text": "ciao, come va?", "label": "tier-0"}
+{"text": "che ore sono a Tokyo adesso?", "label": "tier-0"}
+{"text": "traduci 'buona serata' in spagnolo", "label": "tier-0"}
+{"text": "qual è la capitale del Portogallo?", "label": "tier-0"}
+{"text": "quanto fa 15 per 12?", "label": "tier-0"}
+{"text": "dammi un sinonimo di 'felice'", "label": "tier-0"}
+{"text": "converti 5 miglia in chilometri", "label": "tier-0"}
+{"text": "scrivi un saluto di compleanno per un collega", "label": "tier-0"}
+{"text": "come si scrive 'perché', con l'accento acuto o grave?", "label": "tier-0"}
+{"text": "quanti giorni ha febbraio in un anno bisestile?", "label": "tier-0"}
+{"text": "chi ha scritto I Promessi Sposi?", "label": "tier-0"}
+{"text": "riformula in modo più cortese: 'mandami il file'", "label": "tier-0"}
+{"text": "che significa l'acronimo HTTP?", "label": "tier-0"}
+{"text": "grazie mille!", "label": "tier-0"}
+{"text": "elenca i giorni della settimana in inglese", "label": "tier-0"}
+{"text": "qual è il plurale di 'uovo'?", "label": "tier-0"}
+{"text": "dammi tre nomi per un gatto rosso", "label": "tier-0"}
+{"text": "a che temperatura bolle l'acqua?", "label": "tier-0"}
+{"text": "correggi l'ortografia: 'un'altro giorno qual'è il problema'", "label": "tier-0"}
+{"text": "fammi un riassunto in una riga di questa frase: 'la riunione è spostata a giovedì alle 15 in sala B'", "label": "tier-0"}
+{"text": "scrivi una funzione Python che rimuove i duplicati da una lista mantenendo l'ordine", "label": "tier-1"}
+{"text": "questo errore cosa significa? TypeError: Cannot read properties of undefined (reading 'map')", "label": "tier-1"}
+{"text": "ottimizza questa query: SELECT * FROM orders WHERE YEAR(created_at) = 2025", "label": "tier-1"}
+{"text": "scrivi i test unitari con pytest per una funzione che valida un codice fiscale", "label": "tier-1"}
+{"text": "spiegami la differenza tra processi e thread con un esempio", "label": "tier-1"}
+{"text": "converti questo script bash in Python: for f in *.log; do gzip $f; done", "label": "tier-1"}
+{"text": "riassumi in 5 punti questo changelog di una libreria", "label": "tier-1"}
+{"text": "estrai nome, email e telefono da questo testo e restituiscili in JSON", "label": "tier-1"}
+{"text": "scrivi un Dockerfile per un'app Node 22 con build multi-stage", "label": "tier-1"}
+{"text": "perché il mio useEffect in React va in loop infinito?", "label": "tier-1"}
+{"text": "scrivi una regex che valida un indirizzo IPv4", "label": "tier-1"}
+{"text": "come configuro un reverse proxy nginx verso una porta locale?", "label": "tier-1"}
+{"text": "spiega cos'è un indice B-tree e quando conviene usarlo", "label": "tier-1"}
+{"text": "trova il bug: def media(l): return sum(l) / len(l) - fallisce con lista vuota", "label": "tier-1"}
+{"text": "scrivi una migration SQL che aggiunge una colonna not null con default", "label": "tier-1"}
+{"text": "dimostra che esistono infiniti numeri primi", "label": "tier-1"}
+{"text": "traduci in inglese tecnico questa documentazione di un'API REST di tre paragrafi", "label": "tier-1"}
+{"text": "spiega come funziona il garbage collector di Go a livello intermedio", "label": "tier-1"}
+{"text": "scrivi uno script che legge un CSV e calcola la media per colonna", "label": "tier-1"}
+{"text": "differenza tra git rebase e git merge, e quando usarli", "label": "tier-1"}
+{"text": "progetta un'architettura per ingestione di eventi IoT a 1M msg/s con garanzie exactly-once", "label": "tier-2"}
+{"text": "confronta Raft e Paxos analizzando i trade-off in presenza di partizioni di rete", "label": "tier-2"}
+{"text": "pianifica la migrazione di un monolite Java di 2M righe a microservizi senza downtime", "label": "tier-2"}
+{"text": "dimostra formalmente la correttezza di questo algoritmo di scheduling e analizzane la complessità", "label": "tier-2"}
+{"text": "ho un budget di 50k euro: come strutturo un cluster di inferenza LLM on-prem vs cloud su 3 anni?", "label": "tier-2"}
+{"text": "analizza i rischi legali e tecnici di addestrare un modello su dati utente sotto GDPR", "label": "tier-2"}
+{"text": "progetta lo schema dati e la strategia di sharding per un social network multi-regione", "label": "tier-2"}
+{"text": "ragiona passo passo: 3 scatole etichettate tutte sbagliate, una con mele, una con arance, una miste; quante estrazioni servono?", "label": "tier-2"}
+{"text": "valuta tre strategie di caching per un sistema di raccomandazione con aggiornamenti real-time e motiva la scelta", "label": "tier-2"}
+{"text": "scrivi un piano di ricerca per confrontare il routing semantico con un classificatore a logit, con metriche e ablation", "label": "tier-2"}
+{"text": "spiega perché la mia pipeline distribuita ha latenze di coda alte: ecco metriche, topologia e config di Kafka", "label": "tier-2"}
+{"text": "derivare la backpropagation per un layer di attenzione multi-head con mascheramento causale", "label": "tier-2"}
+{"text": "progetta un sistema di autorizzazione multi-tenant con RBAC e ABAC e analizza i casi limite", "label": "tier-2"}
+{"text": "quali sono le implicazioni di sicurezza di esporre un LLM con tool-use a utenti anonimi? proponi mitigazioni", "label": "tier-2"}
+{"text": "ottimizza il costo totale di una flotta di GPU spot con job interrompibili: formula il problema e una soluzione", "label": "tier-2"}
+{"text": "analizza questo contratto SaaS e individua le clausole sfavorevoli spiegando le alternative negoziali", "label": "tier-2"}
+{"text": "pianifica la strategia di go-to-market per un prodotto B2B di MLOps in Europa", "label": "tier-2"}
+{"text": "riprogetta il nostro sistema di deploy per supportare canary, rollback automatico e feature flag su 40 servizi", "label": "tier-2"}
+{"text": "confronta quantizzazione GPTQ, AWQ e GGUF k-quants per servire un 70B su 2 GPU da 24GB, con stime di throughput", "label": "tier-2"}
+{"text": "ho 3 vincoli in conflitto (latenza, costo, accuratezza) nel routing tra modelli: proponi un framework decisionale formale", "label": "tier-2"}

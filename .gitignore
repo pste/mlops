@@ -14,3 +14,7 @@ node_modules/
 # cruft
 .DS_Store
 *.log
+
+# decision log del router (runtime) e cache python
+api-router/data/decisions.jsonl
+__pycache__/

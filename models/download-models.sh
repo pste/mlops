@@ -9,10 +9,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODELS_DIR="${SCRIPT_DIR}/data"
 mkdir -p "${MODELS_DIR}"
 
-# coppie repo:file — tieni i nomi file allineati a .env (EMBED_GGUF / TIER0_GGUF)
+# coppie repo:file — tieni i nomi file allineati a .env (EMBED_GGUF / TIER0_GGUF / JUDGE_GGUF)
 MODELS=(
   "nomic-ai/nomic-embed-text-v1.5-GGUF:nomic-embed-text-v1.5.Q4_K_M.gguf"
   "Qwen/Qwen2.5-1.5B-Instruct-GGUF:qwen2.5-1.5b-instruct-q4_k_m.gguf"
+  "unsloth/Qwen3.5-4B-GGUF:Qwen3.5-4B-Q4_K_M.gguf"
 )
 
 for entry in "${MODELS[@]}"; do

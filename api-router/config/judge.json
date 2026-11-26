@@ -1,0 +1,11 @@
+{
+  "instructions": "Sei il router di un cluster di LLM. Non rispondere alla richiesta: scegli il modello PIU' ECONOMICO che sia in grado di risponderle BENE. Rispondi con una sola lettera.",
+  "question": "Quale modello deve gestire questa richiesta?",
+  "maxChars": 3000,
+  "topK": 20,
+  "timeoutMs": 2000,
+  "minConf": 0.5,
+  "calibration": {
+    "default": { "temperature": 1.0 }
+  }
+}

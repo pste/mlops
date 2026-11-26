@@ -2,7 +2,9 @@ import Fastify from "fastify"
 import { Readable } from "node:stream"
 import { loadTiers } from "./router/tiers.js"
 import { loadCentroids } from "./router/semantic.js"
+import { loadJudgeConfig } from "./router/judge.js"
 import { route } from "./router/index.js"
+import { logDecision } from "./router/decision-log.js"
 import { forward } from "./upstream.js"
 
 const PORT = (process.env.PORT || 8000)
@@ -16,8 +18,30 @@ const centroids = loadCentroids()
 if (!centroids) {
   fastify.log.warn("centroids.json assente: SEMANTIC disabilitato, lancia build-centroids")
 }
+const judgeConfig = loadJudgeConfig()
+const routing = { tiers, centroids, judgeConfig }
+
+// Header di debug: quale tier, quale fase ha deciso e con che confidenza.
+function routerHeaders(reply, tier, trace) {
+  reply.header("x-router-tier", tier.name)
+  reply.header("x-router-stage", trace.stage)
+  if (trace.judge && (trace.judge.confidence !== undefined)) {
+    reply.header("x-router-confidence", trace.judge.confidence.toFixed(3))
+  }
+}
 
 fastify.get("/health", async () => ({ status: "ok" }))
+
+// Dry-run: ritorna la decisione e la trace senza inoltrare a LiteLLM.
+// Serve all'eval (eval/run.py) e al debug; non scrive nel decision log.
+fastify.post("/v1/route", async (request, reply) => {
+  try {
+    const { tier, trace } = await route(request.body, routing)
+    return { tier: tier.name, trace }
+  } catch (err) {
+    return reply.code(502).send({ error: err.message, stage: "route" })
+  }
+})
 
 fastify.post("/v1/chat/completions", async (request, reply) => {
   const body = request.body
@@ -27,9 +51,11 @@ fastify.post("/v1/chat/completions", async (request, reply) => {
   let stage = "route"
 
   try {
-    // ① decide il tier (GATE + SEMANTIC)
-    const chosen = await route(body, { tiers, centroids })
-    request.log.info({ tier: chosen.name, model: chosen.model }, "tier scelto")
+    // ① decide il tier (GATE + JUDGE, SEMANTIC in shadow/fallback)
+    const { tier: chosen, trace } = await route(body, routing)
+    request.log.info({ tier: chosen.name, stage: trace.stage, model: chosen.model }, "tier scelto")
+    logDecision(trace, request.log)
+    routerHeaders(reply, chosen, trace)
 
     // ② inoltra a LiteLLM col model giusto
     stage = "forward"
